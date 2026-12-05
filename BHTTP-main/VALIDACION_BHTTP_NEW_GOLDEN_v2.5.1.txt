@@ -1,0 +1,65 @@
+SUPERFLASH BHTTP NEW GOLDEN v2.5.1
+Engine: 2.4.1-btun-compat-keepalive
+Fecha: 2026-08-30
+
+OBJETIVO
+- Mejorar exclusivamente el rendimiento BHTTP server-side sin cambiar BHP1, SSH backend, puertos, DNS, slots ni otros protocolos.
+- Mantener compatibilidad con BTUN/cerru y aprovechar los RequestChannel persistentes que SuperFlash CODE172 ya implementa.
+
+CAUSA DEL CUELLO EN ENGINE 2.4.0
+- handleConn() estaba preparado para procesar hasta --max-requests-per-conn=2048.
+- Sin embargo processRequest() devolvía keep=false después de cada UPLOAD, BATCH y ACK.
+- Resultado: el servidor cerraba el TCP físico después de CADA request BHTTP.
+- SuperFlash CODE172 intentaba reutilizar RequestChannel, pero encontraba EOF/cierre y tenía que reabrir sockets.
+- En redes reales esto añade handshake TCP, RTT, puertos efímeros y reintentos innecesarios.
+
+FIX 2.4.1
+- PROBE y REGISTER continúan one-shot/fail-closed como antes.
+- UPLOAD de datos ahora conserva la conexión física abierta.
+- BATCH downstream conserva la conexión física abierta.
+- ACK conserva la conexión física abierta.
+- El techo --max-requests-per-conn=2048 ahora sí tiene efecto real.
+- TCP_NODELAY, keepalive, framing 29B, respuesta 5B, SHA256-XOR, SID, secuencias, ACK y BHP1 ORIGINAL no cambian.
+- Un cliente antiguo/BTUN que cierre su socket después de cada request continúa funcionando: el servidor recibe EOF y cierra ese canal limpiamente.
+
+PRUEBAS
+1) Engine self-test:
+   BHTTP_SELF_TEST_PASS
+   BHP1=ORIGINAL
+   uploadProbe=request-param
+   downloadProbe=response-param
+
+2) Compatibilidad con BhttpBridge original de cerru.zip:
+   4 MiB downstream, 16 UL / 32 DL, perfil original 1399/32768:
+   PASS, fatal=null
+
+3) SuperFlash CODE172 / Adaptive 8K / 16 UL / 32 DL, mismo backend local, 32 MiB por corrida:
+   Engine 2.4.0 (socket por request):
+     110.12 Mbps
+     110.89 Mbps
+     112.19 Mbps
+     promedio ~111.1 Mbps
+
+   Engine 2.4.1 KEEPALIVE:
+     307.90 Mbps
+     324.53 Mbps
+     305.71 Mbps
+     promedio ~312.7 Mbps
+
+   Mejora de laboratorio: ~2.8x.
+   NOTA: loopback no predice Mbps móviles; demuestra reducción del overhead interno.
+
+AISLAMIENTO
+- No requiere modificar SuperFlash CODE172.
+- No modifica SSH/sshd.
+- No modifica XHTTP/H2 :443.
+- No modifica V2RAY, UDP, firewall, anuncios, Native88, Reward, tiempo ni Home.
+- Solo reemplaza el engine BHTTP de la VPS y actualiza el manager.
+
+ROLLBACK
+- El manager conserva engine.previous antes de actualizar.
+- Opción 14 del menú restaura el motor anterior.
+
+SHA256
+- amd64: 6c539261249d79dd49f3ef0564bfd08f4c9bfcef7086eea36d645e027200e039
+- arm64: 6154c82038496e56973064cd5166642de17313b7f11217991bef9f8805c85b5f

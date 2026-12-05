@@ -1,0 +1,74 @@
+SUPERFLASH BHTTP - NEW GOLDEN v2.5.0
+VALIDACIÓN VPS / BTUN COMPAT / HIGH CAPACITY
+============================================================
+
+BASE CONGELADA
+Engine: SuperFlash BHTTP Server 2.4.0-btun-compat
+BHP1: ORIGINAL
+UPLOAD probe: request-param / response 10 bytes
+DOWNLOAD probe: request 10 bytes / response-param
+Batch: 8
+El engine NO fue modificado en esta actualización de manager.
+
+HASHES ENGINE
+amd64:
+fc86704c532eecac013b1f48063360a8bef754de6b332ce6e9a32de4aec0c750
+arm64:
+344da35ae482c1d3b9e71358edd3172b406dd881a4177dbbfcfaccacbfb19b42
+
+VALIDACIÓN PROTOCOLO
+BHTTP_SELF_TEST_PASS
+version=2.4.0-btun-compat
+framing=29
+response=5
+crypt=SHA256-XOR
+BHP1=ORIGINAL
+
+VALIDACIÓN CON EL BhttpBridge ORIGINAL DE cerru.zip
+Slots solicitados: Upload 16 / Download 32
+Backend local: TCP echo
+Payload bidireccional: 4 MiB aleatorios
+Resultado:
+- Registro de sesión BHTTP: PASS
+- Túnel BHTTP establecido: PASS
+- Bridge local: PASS
+- Upload: 4,194,304 bytes PASS
+- Download: 4,194,304 bytes PASS
+- Igualdad byte-exacta: PASS
+- BHTTP_CERRU_FULL_DUPLEX_PASS
+
+STRESS SINTÉTICO DE SESIONES
+Engine configurado max-sessions=4096, backend TCP local ligero.
+Prueba 2048 registros simultáneos/rápidos:
+- requested=2048
+- ok=2048
+- fail=0
+- backend established=2048
+- PASS
+
+Prueba 4096 registros:
+- requested=4096
+- ok=4096
+- fail=0
+- backend established=4096
+- engine FDs aproximados=4102
+- engine RSS aproximado=232716 KiB
+- PASS
+
+NOTA: esta es una prueba sintética del motor/FDs, no una promesa de 4096 usuarios reales. En producción también intervienen sshd, CPU, RAM, ancho de banda, RTT y límites del proveedor.
+
+MANAGER v2.5.0
+- Menú moderno con estado Instalado/Activo/Auto-boot/Performance.
+- Muestra puerto BHTTP, SSH backend, max sesiones y conexiones TCP actuales.
+- /dev/tty para menú estable mediante curl | bash.
+- Instalación/actualización en VPS nuevas o existentes.
+- systemd enable + Restart=always + network-online.target.
+- LimitNOFILE=524288, LimitNPROC=131072, TasksMax=infinity.
+- Perfil sysctl HIGH PERFORMANCE + STABILITY reversible.
+- BBR/fq solo si el kernel los soporta.
+- tcp_mtu_probing=1 para estabilidad de rutas móviles.
+- UFW/firewalld: abre únicamente el puerto BHTTP si el firewall local está activo y registra la regla creada.
+- No modifica automáticamente sshd; incluye diagnóstico de MaxStartups/MaxSessions para no arriesgar el acceso administrativo.
+
+CONCLUSIÓN
+PASS para mantener como nueva base server-side BHTTP compatible con BTUN antes de adaptar el cliente SuperFlash VPN.

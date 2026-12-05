@@ -1,0 +1,39 @@
+SUPERFLASH BHTTP NEW GOLDEN v2.5.3 MULTI-PORT UI
+Engine: 2.4.1-btun-compat-keepalive (SIN CAMBIOS)
+Fecha: 2026-08-31
+
+OBJETIVO
+Simplificar únicamente el menú multi-port estable v2.5.2 para que los puertos administrados se vean directamente en el encabezado y eliminar la opción 18 redundante.
+
+CAMBIOS
+- Manager 2.5.2 -> 2.5.3.
+- Encabezado anterior:
+    Puerto BHTTP : 80
+    Puertos extra: 8080 8880
+- Encabezado nuevo:
+    Puerto BHTTP : 80, 8080, 8880
+- Se conserva la opción 16: agregar puerto BHTTP adicional.
+- Se conserva la opción 17: cerrar/eliminar puerto BHTTP adicional.
+- Se elimina la opción 18 del menú.
+- El comando directo `sudo bhttp ports` se conserva como diagnóstico opcional; no ocupa una opción del menú.
+
+NO CAMBIA
+- Engine 2.4.1-btun-compat-keepalive.
+- BHP1 ORIGINAL.
+- TCP Keep-Alive BHTTP.
+- BBR/fq/tuning.
+- Puertos guardados y auto-boot systemd.
+- Gestión segura de UFW/firewalld.
+- SSH backend.
+- XHTTP/H2, V2RAY ni otros servicios.
+
+VALIDACIONES
+- bash -n install.sh: PASS.
+- Opción 18 ausente del menú: PASS.
+- Opciones 16 y 17 presentes: PASS.
+- Encabezado compone puerto principal + puertos adicionales en una sola línea: PASS.
+- Engine amd64/arm64 byte-idéntico a v2.5.2: PASS.
+
+ENGINE SHA256 SIN CAMBIOS
+amd64: 6c539261249d79dd49f3ef0564bfd08f4c9bfcef7086eea36d645e027200e039
+arm64: 6154c82038496e56973064cd5166642de17313b7f11217991bef9f8805c85b5f

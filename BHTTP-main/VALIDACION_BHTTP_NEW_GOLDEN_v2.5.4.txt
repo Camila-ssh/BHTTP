@@ -1,0 +1,40 @@
+SUPERFLASH BHTTP NEW GOLDEN v2.5.4 PORTS ON DEMAND
+Engine: 2.4.1-btun-compat-keepalive (SIN CAMBIOS)
+Fecha: 2026-08-31
+
+OBJETIVO
+En una VPS nueva, instalar BHTTP sin abrir automáticamente :80 ni ningún otro puerto. El administrador elige manualmente los puertos desde el menú.
+
+CAMBIOS
+- Manager 2.5.3 -> 2.5.4.
+- Valor BHTTP_PORT en una instalación sin configuración previa: vacío.
+- Instalación nueva: instala/verifica motor, manager y tuning, pero no crea/activa listener BHTTP.
+- Encabezado sin listeners: "Puerto BHTTP : ninguno".
+- Opción 16 abre el primer puerto elegido y después permite agregar más.
+- Opción 17 puede cerrar/eliminar cualquier puerto BHTTP administrado, incluido el primero.
+- Cada puerto elegido queda habilitado en systemd para volver a abrirse tras reiniciar la VPS.
+- Puertos existentes de una instalación v2.5.3 anterior se conservan al actualizar.
+- UFW/firewalld solo se toca al abrir/cerrar un puerto elegido y únicamente se revierte una regla si la creó este manager.
+
+NO CAMBIA
+- Engine 2.4.1-btun-compat-keepalive.
+- BHP1 ORIGINAL.
+- TCP Keep-Alive BHTTP.
+- BBR/fq/HIGH PERFORMANCE + STABILITY.
+- Backend SSH.
+- Código Go del servidor.
+- Binarios amd64/arm64.
+- XHTTP/H2, V2RAY u otros servicios.
+
+VALIDACIONES
+- bash -n install.sh: PASS.
+- Simulación load_config sin archivos previos: BHTTP_PORT vacío / puertos = ninguno: PASS.
+- Simulación de actualización con BHTTP_PORT=80 y extras 8080 8880: se conservan 80 8080 8880: PASS.
+- No existe fallback de load_config a BHTTP_PORT=80: PASS.
+- Opción 16 presente para abrir/agregar puertos: PASS.
+- Opción 17 presente para cerrar/eliminar puertos: PASS.
+- Engine amd64/arm64 byte-idéntico a v2.5.3: PASS.
+
+ENGINE SHA256 SIN CAMBIOS
+amd64: 6c539261249d79dd49f3ef0564bfd08f4c9bfcef7086eea36d645e027200e039
+arm64: 6154c82038496e56973064cd5166642de17313b7f11217991bef9f8805c85b5f

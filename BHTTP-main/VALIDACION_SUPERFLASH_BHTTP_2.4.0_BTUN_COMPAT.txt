@@ -1,0 +1,101 @@
+SUPERFLASH BHTTP SERVER 2.4.0 — BTUN COMPAT
+Fecha: 2026-08-30
+Objetivo: corregir exclusivamente la VPS/servidor BHTTP antes de modificar SuperFlash VPN.
+
+FUENTE DE REFERENCIA
+- cerru.zip / BhttpBridge.java recibido del usuario.
+- BHTTP.txt recibido del usuario.
+- Semántica BHP1 original observada en el cliente:
+  * MODE_UPLOAD probe: request = max(10,param), response = 10 bytes.
+  * MODE_DOWNLOAD probe: request = 10 bytes, response = max(10,param).
+  * BATCH_COUNT = 8.
+  * download de referencia = 1399 bytes.
+  * upload de referencia = 32768 bytes.
+
+REPRODUCCIÓN DEL FALLO DEL MOTOR 2.3.0 ANTERIOR
+Se ejecutó el motor real anterior SHA-256:
+465d627061d73fd4821800419be896e374307617685a49b8c7006415ddcf3e84
+contra el BhttpBridge.java original de cerru.zip.
+Resultado: FAIL reproducible.
+
+Mensajes del cliente original:
+- download=1399: respuesta 10, esperado 11259
+- download=1024: respuesta 10, esperado 8259
+- download=768: respuesta 10, esperado 6211
+- download=512: respuesta 10, esperado 4163
+- download=256: respuesta 10, esperado 2115
+- download=128: respuesta 10, esperado 1091
+- download=64: respuesta 10, esperado 579
+- download=32: respuesta 10, esperado 323
+- download=16: respuesta 10, esperado 195
+- download=10: respuesta 10, esperado 147
+- Resultado final: "Calibración BHTTP falló hasta 10 bytes".
+
+Esto reproduce el mismo patrón observado por el usuario en BTUN.
+
+CORRECCIÓN 2.4.0-btun-compat
+Se implementó el servidor conservando framing BHTTP:
+- Request: mode(1) + SID(16) + sequence(8) + length(4) + body.
+- Response: status(1) + length(4) + body.
+- SHA256-XOR ligado a SID/mode/sequence/dirección.
+- BHP1 original restaurado.
+- Registro de sesión BHTTP.
+- Upload concurrente con reordenamiento por sequence antes de SSH.
+- Download batch de 8 con orden por sequence, replay de batches y ACK.
+- Backend SSH por defecto 127.0.0.1:22.
+
+AUTOPRUEBA DEL NUEVO MOTOR
+BHTTP_SELF_TEST_PASS version=2.4.0-btun-compat framing=29 response=5 crypt=SHA256-XOR BHP1=ORIGINAL uploadProbe=request-param downloadProbe=response-param
+
+PRUEBA FULL-DUPLEX REAL CON EL BhttpBridge.java ORIGINAL DE cerru.zip
+Configuración de laboratorio:
+- Cliente: BhttpBridge.java original.
+- Slots: 16 upload / 32 download.
+- Servidor: motor 2.4.0-btun-compat.
+- Backend: TCP echo local simulando el canal SSH.
+- Payload bidireccional: 4 MiB aleatorios.
+
+Resultado:
+Registro de sesión BHTTP completado
+Túnel BHTTP establecido (32 DL / 16 UL)
+SSH conectado al bridge local
+GOT=4194304 UP=4194304 DOWN=4194304
+BHTTP_CERRU_FULL_DUPLEX_PASS
+
+BINARIOS
+amd64 SHA-256:
+fc86704c532eecac013b1f48063360a8bef754de6b332ce6e9a32de4aec0c750
+
+arm64 SHA-256:
+344da35ae482c1d3b9e71358edd3172b406dd881a4177dbbfcfaccacbfb19b42
+
+INSTALADOR STANDALONE SHA-256:
+2725b8c7de43ad390148d1277f3f0d86a14534a2cf5264ed09fa77f710103638
+
+ALCANCE DEL INSTALADOR
+- Reemplaza únicamente /usr/local/bin/superflash-bhttp-server.
+- Conserva /etc/superflash-bhttp.conf y el puerto BHTTP existente.
+- Conserva la unit systemd existente si ya está instalada.
+- Detiene/reinicia únicamente superflash-bhttp.service.
+- NO modifica ssh/sshd.
+- NO modifica XHTTP/H2 en :443.
+- NO modifica V2RAY.
+- NO modifica firewall ni sysctl.
+- Crea una copia de rollback del motor BHTTP anterior.
+
+PRUEBA OBLIGATORIA DESPUÉS DE INSTALAR
+En BTUN:
+Modo: BHTTP
+Servidor: primero IP pública de la VPS
+Puerto: el BHTTP configurado (normalmente 80)
+Usuario/contraseña: SSH/PAM válidos
+DNS: 1.1.1.1
+Upload slots: 16
+Download slots: 32
+Red: datos móviles
+
+Resultado esperado:
+calibración download 1399 PASS -> upload 32768 PASS -> todos los modos BHP1 PASS -> registro -> SSH/PAM -> DNS -> TUN -> Internet.
+
+Después de PASS con IP, repetir exactamente con el dominio.
+SuperFlash VPN NO debe modificarse hasta que ambas pruebas de VPS/BTUN estén claras.
