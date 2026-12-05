@@ -4,7 +4,7 @@ set -Euo pipefail
 MANAGER_VERSION="2.5.4"
 ENGINE_VERSION="2.4.1-btun-compat-keepalive"
 TITLE="SUPERFLASH BHTTP - NEW GOLDEN"
-DEFAULT_REPO="apksdemons/BHTTP"
+DEFAULT_REPO="Camila-ssh/BHTTP"
 DEFAULT_BRANCH="main"
 REPO="${SUPERFLASH_BHTTP_REPO:-$DEFAULT_REPO}"
 BRANCH="${SUPERFLASH_BHTTP_BRANCH:-$DEFAULT_BRANCH}"
@@ -61,7 +61,7 @@ list_remove_port(){
 }
 extra_unit_path(){ printf '%s-%s.service' "$EXTRA_UNIT_PREFIX" "$1"; }
 
-raw_url(){ printf 'https://raw.githubusercontent.com/%s/%s/%s' "$REPO" "$BRANCH" "$1"; }
+raw_url(){ printf 'https://raw.githubusercontent.com/%s/%s/BHTTP-main/%s' "$REPO" "$BRANCH" "$1"; }
 arch_name(){ case "$(uname -m)" in x86_64|amd64) echo amd64;; aarch64|arm64) echo arm64;; *) echo unsupported;; esac; }
 engine_filename(){ case "$(arch_name)" in amd64) echo "$AMD64_FILE";; arm64) echo "$ARM64_FILE";; *) echo "";; esac; }
 expected_sha(){ case "$(arch_name)" in amd64) echo "$AMD64_SHA";; arm64) echo "$ARM64_SHA";; *) echo "";; esac; }
@@ -913,7 +913,7 @@ EOF
 main(){
   need_root
   local action="${1:-menu}"
-  # Compatibilidad con la forma: bash -s -- apksdemons/BHTTP menu
+  # Compatibilidad con la forma: bash -s -- Camila-ssh/BHTTP menu
   if [[ "$action" == */* ]] && [ "${2:-}" != "" ]; then REPO="$action"; action="$2"; fi
   case "$action" in
     menu|--menu|"") menu;;
